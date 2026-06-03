@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Informatizado - Almoxarifado</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+ 
+    <div id="tela-login" class="tela ativa">
+        <div class="container-login">
+            <h1>Sistema de Almoxarifado</h1>
+            <div class="card-login">
+                <h2>Login</h2>
+                <form id="form-login">
+                    <div class="form-group">
+                        <label for="login-usuario">Usuário:</label>
+                        <input type="text" id="login-usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-senha">Senha:</label>
+                        <input type="password" id="login-senha" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Entrar</button>
+                </form>
+                <p class="link-cadastro">Não tem conta? <a href="#" onclick="mostrarTelaCadastro()">Cadastre-se aqui</a></p>
+                <div id="mensagem-login" class="mensagem"></div>
+            </div>
+        </div>
+    </div>
+
+   
+    <div id="tela-cadastro" class="tela">
+        <div class="container-login">
+            <h1>Sistema de Almoxarifado</h1>
+            <div class="card-login">
+                <h2>Cadastro de Usuário</h2>
+                <form id="form-cadastro">
+                    <div class="form-group">
+                        <label for="cadastro-nome">Nome Completo:</label>
+                        <input type="text" id="cadastro-nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cadastro-usuario">Usuário:</label>
+                        <input type="text" id="cadastro-usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cadastro-senha">Senha:</label>
+                        <input type="password" id="cadastro-senha" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cadastro-tipo">Tipo de Usuário:</label>
+                        <select id="cadastro-tipo" required>
+                            <option value="">Selecione...</option>
+                            <option value="almoxerife">Operador de Almoxarifado</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Cadastrar</button>
+                    <button type="button" class="btn btn-secondary" onclick="voltarLogin()">Voltar</button>
+                </form>
+                <div id="mensagem-cadastro" class="mensagem"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="tela-principal" class="tela">
+        <header>
+            <div class="header-content">
+                <h1>Sistema de Almoxarifado</h1>
+                <div class="header-direita">
+                    <span id="usuario-info"></span>
+                    <button onclick="logout()" class="btn btn-danger">Sair</button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="menu-lateral">
+            <ul>
+                <li><a href="#" onclick="mostrarAbaTela('aba-dashboard')">Dashboard</a></li>
+                <li><a href="#" onclick="mostrarAbaTela('aba-produtos')">Produtos</a></li>
+                <li><a href="#" onclick="mostrarAbaTela('aba-movimentacoes')">Movimentações</a></li>
+                <li id="menu-usuarios" style="display: none;"><a href="#" onclick="mostrarAbaTela('aba-usuarios')">Usuários</a></li>
+            </ul>
+        </nav>
+
+        <main class="conteudo-principal">
+           
+            <div id="aba-dashboard" class="aba ativa">
+                <h2>Dashboard</h2>
+                <div class="dashboard-grid">
+                    <div class="card-info">
+                        <h3>Total de Produtos</h3>
+                        <p id="dashboard-total-produtos">0</p>
+                    </div>
+                    <div class="card-info">
+                        <h3>Produtos com Baixo Estoque</h3>
+                        <p id="dashboard-baixo-estoque">0</p>
+                    </div>
+                    <div class="card-info">
+                        <h3>Movimentações Hoje</h3>
+                        <p id="dashboard-movimentacoes-hoje">0</p>
+                    </div>
+                    <div class="card-info">
+                        <h3>Usuários Cadastrados</h3>
+                        <p id="dashboard-total-usuarios">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="aba-produtos" class="aba">
+                <h2>Gestão de Produtos</h2>
+                
+                <button id="btn-novo-produto" class="btn btn-primary" onclick="abrirFormularioProduto()">Novo Produto</button>
+
+                <div class="filtros-busca">
+                    <input type="text" id="filtro-nome-produto" placeholder="Filtrar por nome..." onkeyup="aplicarFiltrosProdutos()">
+                    <input type="date" id="filtro-data-produto" onchange="aplicarFiltrosProdutos()">
+                    <button class="btn btn-secondary" onclick="limparFiltrosProdutos()">Limpar Filtros</button>
+                </div>
+
+                <div id="formulario-produto" class="formulario-modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="fechar-modal" onclick="fecharFormularioProduto()">&times;</span>
+                        <h3 id="titulo-form-produto">Novo Produto</h3>
+                        <form id="form-produto">
+                            <div class="form-group">
+                                <label for="produto-nome">Nome do Produto:</label>
+                                <input type="text" id="produto-nome" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-descricao">Descrição:</label>
+                                <textarea id="produto-descricao"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-quantidade">Quantidade em Estoque:</label>
+                                <input type="number" id="produto-quantidade" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-unidade">Unidade de Medida:</label>
+                                <input type="text" id="produto-unidade" placeholder="Ex: Un, Kg, Lt" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Salvar Produto</button>
+                            <button type="button" class="btn btn-secondary" onclick="fecharFormularioProduto()">Cancelar</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="tabela-container">
+                    <table id="tabela-produtos" class="tabela">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Descrição</th>
+                                <th>Estoque</th>
+                                <th>Unidade</th>
+                                <th>Data Cadastro</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela-produtos">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="paginacao" id="paginacao-produtos">
+                </div>
+            </div>
+
+           
+            <div id="aba-movimentacoes" class="aba">
+                <h2>Registro de Movimentações</h2>
+
+                <button class="btn btn-primary" onclick="abrirFormularioMovimentacao()">Nova Movimentação</button>
+
+                <div id="formulario-movimentacao" class="formulario-modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="fechar-modal" onclick="fecharFormularioMovimentacao()">&times;</span>
+                        <h3>Registrar Movimentação</h3>
+                        <form id="form-movimentacao">
+                            <div class="form-group">
+                                <label for="mov-produto">Produto:</label>
+                                <select id="mov-produto" required onchange="atualizarEstoqueDisponivel()">
+                                    <option value="">Selecione um produto...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Estoque Disponível: <span id="estoque-disponivel">0</span></label>
+                            </div>
+                            <div class="form-group">
+                                <label for="mov-tipo">Tipo de Movimentação:</label>
+                                <select id="mov-tipo" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="entrada">Entrada</option>
+                                    <option value="saida">Saída</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="mov-quantidade">Quantidade:</label>
+                                <input type="number" id="mov-quantidade" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="mov-observacoes">Observações:</label>
+                                <textarea id="mov-observacoes"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Registrar</button>
+                            <button type="button" class="btn btn-secondary" onclick="fecharFormularioMovimentacao()">Cancelar</button>
+                        </form>
+                        <div id="mensagem-movimentacao" class="mensagem"></div>
+                    </div>
+                </div>
+
+                <div class="filtros-busca">
+                    <input type="date" id="filtro-data-movimentacao" onchange="aplicarFiltrosMovimentacoes()">
+                    <select id="filtro-tipo-movimentacao" onchange="aplicarFiltrosMovimentacoes()">
+                        <option value="">Todos os tipos</option>
+                        <option value="entrada">Entrada</option>
+                        <option value="saida">Saída</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="limparFiltrosMovimentacoes()">Limpar Filtros</button>
+                </div>
+
+                <div class="tabela-container">
+                    <table id="tabela-movimentacoes" class="tabela">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Produto</th>
+                                <th>Tipo</th>
+                                <th>Quantidade</th>
+                                <th>Data/Hora</th>
+                                <th>Usuário</th>
+                                <th>Observações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela-movimentacoes">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="paginacao" id="paginacao-movimentacoes">
+                </div>
+            </div>
+
+           
+            <div id="aba-usuarios" class="aba">
+                <h2>Gestão de Usuários</h2>
+
+                <button class="btn btn-primary" onclick="abrirFormularioUsuario()">Novo Usuário</button>
+
+                <div id="formulario-usuario" class="formulario-modal" style="display: none;">
+                    <div class="modal-content">
+                        <span class="fechar-modal" onclick="fecharFormularioUsuario()">&times;</span>
+                        <h3>Cadastro de Usuário</h3>
+                        <form id="form-usuario">
+                            <div class="form-group">
+                                <label for="usuario-nome">Nome Completo:</label>
+                                <input type="text" id="usuario-nome" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="usuario-login">Usuário:</label>
+                                <input type="text" id="usuario-login" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="usuario-senha">Senha:</label>
+                                <input type="password" id="usuario-senha" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="usuario-tipo">Tipo de Usuário:</label>
+                                <select id="usuario-tipo" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="almoxerife">Operador de Almoxarifado</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Salvar</button>
+                            <button type="button" class="btn btn-secondary" onclick="fecharFormularioUsuario()">Cancelar</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="tabela-container">
+                    <table id="tabela-usuarios" class="tabela">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Usuário</th>
+                                <th>Tipo</th>
+                                <th>Data Cadastro</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-tabela-usuarios">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
